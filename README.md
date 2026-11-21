@@ -1,8 +1,14 @@
 # DSLR — Data Science × Logistic Regression
 
-*Harry Potter and the Data Scientist*: recreate the Sorting Hat with a one-vs-all logistic regression classifier.
+DSLR is a from-scratch data science and machine learning project inspired by
+*Harry Potter and the Data Scientist*. Given Hogwarts student course scores,
+the project predicts each student's house using a one-vs-all logistic
+regression classifier.
 
-Target: at least **98% accuracy** on `datasets/dataset_test.csv` (scikit-learn `accuracy_score`).
+The project covers the complete workflow: loading and inspecting data,
+describing numerical features, visualizing distributions and relationships,
+selecting useful features, training the classifier, and generating predictions.
+The accuracy target is at least **98%** on `datasets/dataset_test.csv`.
 
 ## Layout
 
@@ -12,7 +18,7 @@ analysis/
 visualization/
   histogram.py           Which course has a homogeneous score distribution across houses?
   scatter_plot.py        Which two features are similar?
-  pair_plot.py           Which features to use for the regression?
+  pair_plot.py           Rank features for the regression using house-based separation
 regression/
   logreg_train.py        Train one-vs-all logistic regression (gradient descent) -> weights file
   logreg_predict.py      Predict houses for the test set -> houses.csv
@@ -34,6 +40,14 @@ python visualization/pair_plot.py
 python regression/logreg_train.py datasets/dataset_train.csv
 python regression/logreg_predict.py datasets/dataset_test.csv weights.json
 ```
+
+The visualization scripts use Matplotlib, pandas, and Seaborn for rendering.
+`pair_plot.py` ranks every numerical feature by a custom separation score and
+prints the top four features recommended for the logistic regression.
+
+The scatter plot uses pandas' `plot.scatter()` method and Pearson correlation
+to find the most similar feature pair. The histogram and pair plot use the
+corresponding pandas, Matplotlib, and Seaborn plotting APIs.
 
 `houses.csv` must be formatted exactly as:
 

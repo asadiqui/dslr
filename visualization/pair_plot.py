@@ -14,22 +14,24 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import seaborn as sns
 
-from common.dataset import default_dataset, load_csv, numerical_columns, houses
+from common.dataset import (
+    default_dataset,
+    group_values,
+    houses,
+    load_csv,
+    numerical_columns,
+)
 from common.stats import mean, standard_deviation
 
 
 def feature_separation(rows, column, house_names):
     """Rank features by between-house mean distance relative to spread."""
-    groups = []
-    for house in house_names:
-        data = [
-            row[column]
-            for row in rows
-            if row.get("Hogwarts House") == house
-            and isinstance(row.get(column), (int, float))
-        ]
-        if data:
-            groups.append(data)
+    """House averages should be different, students within each house should have similar scores."""
+    groups = [
+        data
+        for house in house_names
+        if (data := group_values(rows, column, house))
+    ]
     if len(groups) < 2:
         return 0.0
     centers = [mean(data) for data in groups]
@@ -43,13 +45,19 @@ def feature_separation(rows, column, house_names):
     return between / (within + 1e-12)
 
 
-def selected_features(rows, columns, house_names, limit=6):
-    ranked = sorted(
-        columns,
-        key=lambda column: feature_separation(rows, column, house_names),
+def ranked_features(rows, columns, house_names):
+    """Return every feature ordered by its separation score."""
+    return sorted(
+        (
+            (feature_separation(rows, column, house_names), column)
+            for column in columns
+        ),
         reverse=True,
     )
-    return ranked[:limit]
+
+
+# def selected_features(rows, columns, house_names, limit=4):
+#     return [column for _, column in ranked_features(rows, columns, house_names)[:limit]]
 
 
 def main() -> int:
@@ -61,22 +69,25 @@ def main() -> int:
         rows = load_csv(path)
         columns = numerical_columns(rows)
         house_names = houses(rows)
-        features = selected_features(rows, columns, house_names)
-        if not features:
+        ranking = ranked_features(rows, columns, house_names)
+        regression_features = [column for _, column in ranking[:4]] # top 4
+        if not columns or not regression_features:
             raise ValueError("dataset needs numerical features and house labels")
     except (OSError, ValueError) as error:
         print("pair_plot: {}".format(error), file=sys.stderr)
         return 1
 
-    frame_rows = []
-    for row in rows:
-        frame_row = {column: row.get(column) for column in features}
-        frame_row["Hogwarts House"] = row.get("Hogwarts House")
-        frame_rows.append(frame_row)
-    frame = pd.DataFrame(frame_rows).dropna()
-    grid = sns.pairplot(frame, vars=features, hue="Hogwarts House", corner=True)
-    grid.fig.suptitle("Most useful features by Hogwarts house", y=1.02)
-    print("Features selected for regression: {}".format(", ".join(features)))
+    frame = pd.DataFrame(rows)
+    grid = sns.pairplot(frame, vars=columns, hue="Hogwarts House", corner=True)
+    grid.fig.suptitle("Numerical features by Hogwarts house", y=1.02)
+    print(
+        "Recommended features for regression: {}".format(
+            ", ".join(regression_features)
+        )
+    )
+    print("All feature rankings (higher score means better separation):")
+    for rank, (score, column) in enumerate(ranking, 1):
+        print("{:>2}. {:<35} {:.6f}".format(rank, column, score))
     plt.show()
     return 0
 
