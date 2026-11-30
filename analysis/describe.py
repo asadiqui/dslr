@@ -43,12 +43,31 @@ def main() -> int:
     for field in fields[1:]:
         if len(field) > width:
             width = len(field)
-    print("{:<{}} {}".format("", width, " ".join("{:>14}".format(column) for column in columns)))
-    for field in fields:
-        rendered = " ".join(
-            "{:>14.6f}".format(statistics[column][field]) for column in columns
+
+    for start in range(0, len(columns), 7):
+        layer_columns = columns[start:start + 7]
+        column_widths = [
+            max(14, len(column))
+            for column in layer_columns
+        ]
+        if start:
+            print()
+        print(
+            "{:<{}} {}".format(
+                "",
+                width,
+                " ".join(
+                    "{:>{}}".format(column, column_width)
+                    for column, column_width in zip(layer_columns, column_widths)
+                ),
+            )
         )
-        print("{:<{}} {}".format(field, width, rendered))
+        for field in fields:
+            rendered = " ".join(
+                "{:>{}.6f}".format(statistics[column][field], column_width)
+                for column, column_width in zip(layer_columns, column_widths)
+            )
+            print("{:<{}} {}".format(field, width, rendered))
     return 0
 
 

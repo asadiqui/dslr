@@ -9,6 +9,7 @@ import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 import matplotlib.pyplot as plt
+import pandas as pd
 
 from common.dataset import default_dataset, group_values, houses, load_csv, numerical_columns
 from common.stats import mean, standard_deviation
@@ -56,6 +57,7 @@ def main() -> int:
         print("histogram: {}".format(error), file=sys.stderr)
         return 1
 
+    frame = pd.DataFrame(rows)
     figure, axes = plt.subplots(4, 4, figsize=(16, 13))
     flat_axes = axes.flat
     for index, column in enumerate(columns):
