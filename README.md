@@ -16,6 +16,12 @@ visualization/
 regression/
   logreg_train.py        Train one-vs-all logistic regression (gradient descent) -> weights file
   logreg_predict.py      Predict houses for the test set -> houses.csv
+  logistic.py            sigmoid, hypothesis, cost, gradient
+  optimizers.py          batch GD (mandatory), stochastic + mini-batch GD (bonus)
+  preprocessing.py       feature selection, NaN filling, standardization
+  model_io.py            weights file save/load
+  evaluate.py            accuracy of houses.csv against true labels
+tests/                   sanity checks (gradient check, convergence)
 common/                  Code shared by the parts above (dataset loading, hand-written stats)
 datasets/
   dataset_train.csv      training data (with Hogwarts House)

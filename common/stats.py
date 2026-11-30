@@ -1,4 +1,4 @@
-"""Hand-written descriptive statistics used by the DSLR analysis scripts."""
+""" descriptive statistics used by the DSLR analysis scripts."""
 
 import math
 from typing import Dict, List
