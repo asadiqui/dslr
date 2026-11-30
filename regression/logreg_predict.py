@@ -3,7 +3,6 @@
 Usage: python regression/logreg_predict.py datasets/dataset_test.csv weights.json
 Output: houses.csv, formatted exactly as "Index,Hogwarts House"
 
-Owner: Hiba Chokri
 """
 
 import csv
